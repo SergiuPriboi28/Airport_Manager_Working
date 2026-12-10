@@ -22,4 +22,6 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
 
     @Query("SELECT COUNT(b) FROM Booking b WHERE b.flight.id = :flightId AND b.status = com.example.airportManager.model.BookingStatus.CONFIRMED")
     long countConfirmedByFlightId(@Param("flightId") Long flightId);
+
+    boolean existsByPnr(String pnr);
 }
