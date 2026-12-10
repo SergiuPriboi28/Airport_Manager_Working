@@ -18,11 +18,9 @@ import java.util.UUID;
 @Setter
 @Builder
 @ToString(exclude = {"roles", "employeeProfile", "passengerProfile"})
-@EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class User {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
-    @EqualsAndHashCode.Include
     private UUID id;
 
     @Column(nullable = false, unique = true)
@@ -77,5 +75,17 @@ public class User {
 
     public boolean hasRole(RoleName roleName) {
         return roles.stream().anyMatch(role -> role.getName() == roleName);
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof User other)) return false;
+        return id != null && id.equals(other.id);
+    }
+
+    @Override
+    public int hashCode() {
+        return getClass().hashCode();
     }
 }
