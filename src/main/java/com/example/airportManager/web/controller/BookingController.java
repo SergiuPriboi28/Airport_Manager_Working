@@ -4,6 +4,7 @@ import com.example.airportManager.dto.booking.BookingCreateDTO;
 import com.example.airportManager.dto.booking.BookingResponseDTO;
 import com.example.airportManager.security.CustomUserDetails;
 import com.example.airportManager.service.BookingService;
+import com.example.airportManager.web.ApiPaths;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -15,7 +16,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/bookings")
+@RequestMapping(ApiPaths.V1 + "/bookings")
 @RequiredArgsConstructor
 @Validated
 public class BookingController {

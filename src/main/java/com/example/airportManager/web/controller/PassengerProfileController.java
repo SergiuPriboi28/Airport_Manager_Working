@@ -4,6 +4,7 @@ import com.example.airportManager.dto.profile.PassengerProfileResponseDTO;
 import com.example.airportManager.dto.profile.PassengerProfileUpdateDTO;
 import com.example.airportManager.security.CustomUserDetails;
 import com.example.airportManager.service.PassengerProfileService;
+import com.example.airportManager.web.ApiPaths;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -12,7 +13,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/api/passenger/profile")
+@RequestMapping(ApiPaths.V1 + "/passenger/profile")
 @RequiredArgsConstructor
 @PreAuthorize("hasRole('PASSENGER')")
 public class PassengerProfileController {

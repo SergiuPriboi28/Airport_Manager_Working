@@ -5,6 +5,7 @@ import com.example.airportManager.dto.auth.GoogleLoginRequestDTO;
 import com.example.airportManager.dto.auth.LoginRequestDTO;
 import com.example.airportManager.dto.auth.RegisterRequestDTO;
 import com.example.airportManager.service.AuthService;
+import com.example.airportManager.web.ApiPaths;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -12,7 +13,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/api/auth")
+@RequestMapping(ApiPaths.V1 + "/auth")
 @RequiredArgsConstructor
 public class AuthController {
 

@@ -7,6 +7,7 @@ import com.example.airportManager.model.FlightStatus;
 import com.example.airportManager.model.RoleName;
 import com.example.airportManager.security.CustomUserDetails;
 import com.example.airportManager.service.FlightService;
+import com.example.airportManager.web.ApiPaths;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springdoc.core.annotations.ParameterObject;
@@ -28,7 +29,7 @@ import java.util.List;
 import java.util.Optional;
 
 @RestController
-@RequestMapping("/api/flights")
+@RequestMapping(ApiPaths.V1 + "/flights")
 @RequiredArgsConstructor
 @Validated
 public class FlightController {
