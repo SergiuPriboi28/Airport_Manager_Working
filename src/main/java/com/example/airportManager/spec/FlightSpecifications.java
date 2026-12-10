@@ -1,11 +1,14 @@
 package com.example.airportManager.spec;
 
+import com.example.airportManager.model.Booking;
 import com.example.airportManager.model.Flight;
 import com.example.airportManager.model.FlightStatus;
+import jakarta.persistence.criteria.Join;
 import org.springframework.data.jpa.domain.Specification;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 public final class FlightSpecifications {
     private FlightSpecifications() {}
@@ -54,5 +57,19 @@ public final class FlightSpecifications {
         return (root, query, cb) -> code == null ? null :
                 cb.like(cb.lower(root.get("flight").get("code")),
                         "%" + code.toLowerCase() +"%");
+    }
+
+    /**
+     * Flights the given passenger has a booking for. Filters with a database-side join
+     * instead of first loading every booking into memory to build an IN-clause of flight
+     * ids, which has no upper bound as a passenger's booking history grows.
+     */
+    public static Specification<Flight> bookedByPassenger(UUID userId) {
+        return (root, query, cb) -> {
+            if (userId == null) return null;
+            query.distinct(true);
+            Join<Flight, Booking> bookingJoin = root.join("bookings");
+            return cb.equal(bookingJoin.get("passengerProfile").get("user").get("id"), userId);
+        };
     }
 }

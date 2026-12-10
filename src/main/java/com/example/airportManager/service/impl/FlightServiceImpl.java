@@ -18,7 +18,6 @@ import com.example.airportManager.spec.FlightSpecifications;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.security.access.AccessDeniedException;
@@ -132,16 +131,7 @@ public class FlightServiceImpl implements FlightService {
             Optional<String> destination,
             Optional<LocalDate> date
     ) {
-        List<Booking> bookings = bookingRepository.findByPassengerProfileUserId(passengerId);
-        List<Long> flightIds = bookings.stream()
-                .map(b -> b.getFlight().getId())
-                .collect(Collectors.toList());
-
-        if (flightIds.isEmpty()) {
-            return new PageImpl<>(Collections.emptyList(), pageable, 0);
-        }
-
-        Specification<Flight> spec = Specification.where((root, query, cb) -> root.get("id").in(flightIds));
+        Specification<Flight> spec = Specification.where(FlightSpecifications.bookedByPassenger(passengerId));
         if (dateFrom.isPresent() || dateTo.isPresent()) {
             spec = spec.and(FlightSpecifications.departureBetween(dateFrom.orElse(null), dateTo.orElse(null)));
         }
