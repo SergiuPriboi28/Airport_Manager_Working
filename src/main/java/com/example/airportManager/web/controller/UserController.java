@@ -4,6 +4,7 @@ import com.example.airportManager.dto.user.UserCreateDTO;
 import com.example.airportManager.dto.user.UserResponseDTO;
 import com.example.airportManager.dto.user.UserUpdateDTO;
 import com.example.airportManager.service.UserService;
+import com.example.airportManager.web.ApiPaths;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springdoc.core.annotations.ParameterObject;
@@ -19,7 +20,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/api/users")
+@RequestMapping(ApiPaths.V1 + "/users")
 @RequiredArgsConstructor
 @PreAuthorize("hasRole('ADMIN')")
 public class UserController {

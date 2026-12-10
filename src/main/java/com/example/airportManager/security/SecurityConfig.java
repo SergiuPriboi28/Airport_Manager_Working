@@ -1,5 +1,6 @@
 package com.example.airportManager.security;
 
+import com.example.airportManager.web.ApiPaths;
 import com.google.api.client.googleapis.auth.oauth2.GoogleIdTokenVerifier;
 import com.google.api.client.http.javanet.NetHttpTransport;
 import com.google.api.client.json.gson.GsonFactory;
@@ -42,23 +43,23 @@ public class SecurityConfig {
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/auth/**").permitAll()
+                        .requestMatchers(ApiPaths.V1 + "/auth/**").permitAll()
                         .requestMatchers("/swagger-ui/**", "/v3/api-docs/**", "/swagger-ui.html").permitAll()
                         .requestMatchers("/h2-console/**").permitAll()
-                        .requestMatchers("/api/users/**").hasRole("ADMIN")
-                        .requestMatchers("/api/passenger/profile/**").hasRole("PASSENGER")
-                        .requestMatchers("/api/employee/profile/**").hasRole("EMPLOYEE")
-                        .requestMatchers(HttpMethod.GET, "/api/flights/**").hasAnyRole("PASSENGER", "EMPLOYEE", "ADMIN")
-                        .requestMatchers(HttpMethod.POST, "/api/flights/**").hasAnyRole("EMPLOYEE", "ADMIN")
-                        .requestMatchers(HttpMethod.PUT, "/api/flights/**").hasAnyRole("EMPLOYEE", "ADMIN")
-                        .requestMatchers(HttpMethod.DELETE, "/api/flights/**").hasAnyRole("EMPLOYEE", "ADMIN")
-                        .requestMatchers(HttpMethod.GET, "/api/aircraft/**").hasAnyRole("EMPLOYEE", "ADMIN")
-                        .requestMatchers(HttpMethod.POST, "/api/aircraft/**").hasAnyRole("EMPLOYEE", "ADMIN")
-                        .requestMatchers(HttpMethod.PUT, "/api/aircraft/**").hasAnyRole("EMPLOYEE", "ADMIN")
-                        .requestMatchers(HttpMethod.GET, "/api/airport/**").hasAnyRole("PASSENGER", "EMPLOYEE", "ADMIN")
-                        .requestMatchers(HttpMethod.POST, "/api/airport/**").hasAnyRole("EMPLOYEE", "ADMIN")
-                        .requestMatchers(HttpMethod.PUT, "/api/airport/**").hasAnyRole("EMPLOYEE", "ADMIN")
-                        .requestMatchers(HttpMethod.DELETE, "/api/aircraft/**").hasRole("ADMIN")
+                        .requestMatchers(ApiPaths.V1 + "/users/**").hasRole("ADMIN")
+                        .requestMatchers(ApiPaths.V1 + "/passenger/profile/**").hasRole("PASSENGER")
+                        .requestMatchers(ApiPaths.V1 + "/employee/profile/**").hasRole("EMPLOYEE")
+                        .requestMatchers(HttpMethod.GET, ApiPaths.V1 + "/flights/**").hasAnyRole("PASSENGER", "EMPLOYEE", "ADMIN")
+                        .requestMatchers(HttpMethod.POST, ApiPaths.V1 + "/flights/**").hasAnyRole("EMPLOYEE", "ADMIN")
+                        .requestMatchers(HttpMethod.PUT, ApiPaths.V1 + "/flights/**").hasAnyRole("EMPLOYEE", "ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, ApiPaths.V1 + "/flights/**").hasAnyRole("EMPLOYEE", "ADMIN")
+                        .requestMatchers(HttpMethod.GET, ApiPaths.V1 + "/aircraft/**").hasAnyRole("EMPLOYEE", "ADMIN")
+                        .requestMatchers(HttpMethod.POST, ApiPaths.V1 + "/aircraft/**").hasAnyRole("EMPLOYEE", "ADMIN")
+                        .requestMatchers(HttpMethod.PUT, ApiPaths.V1 + "/aircraft/**").hasAnyRole("EMPLOYEE", "ADMIN")
+                        .requestMatchers(HttpMethod.GET, ApiPaths.V1 + "/airport/**").hasAnyRole("PASSENGER", "EMPLOYEE", "ADMIN")
+                        .requestMatchers(HttpMethod.POST, ApiPaths.V1 + "/airport/**").hasAnyRole("EMPLOYEE", "ADMIN")
+                        .requestMatchers(HttpMethod.PUT, ApiPaths.V1 + "/airport/**").hasAnyRole("EMPLOYEE", "ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, ApiPaths.V1 + "/aircraft/**").hasRole("ADMIN")
                         .anyRequest().authenticated()
                 )
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))

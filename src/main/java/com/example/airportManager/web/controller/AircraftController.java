@@ -3,6 +3,7 @@ package com.example.airportManager.web.controller;
 import com.example.airportManager.dto.aircraft.AircraftCreateDTO;
 import com.example.airportManager.dto.aircraft.AircraftResponseDTO;
 import com.example.airportManager.service.AircraftService;
+import com.example.airportManager.web.ApiPaths;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springdoc.core.annotations.ParameterObject;
@@ -17,7 +18,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/api/aircraft")
+@RequestMapping(ApiPaths.V1 + "/aircraft")
 @RequiredArgsConstructor
 @Validated
 public class AircraftController {

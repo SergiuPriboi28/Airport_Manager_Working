@@ -3,6 +3,7 @@ package com.example.airportManager.web.controller;
 import com.example.airportManager.dto.passenger.PassengerCreateDTO;
 import com.example.airportManager.dto.passenger.PassengerResponseDTO;
 import com.example.airportManager.service.PassengerService;
+import com.example.airportManager.web.ApiPaths;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -11,7 +12,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/api/passengers")
+@RequestMapping(ApiPaths.V1 + "/passengers")
 @RequiredArgsConstructor
 @Validated
 public class PassengerController {
