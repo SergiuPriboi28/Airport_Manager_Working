@@ -19,7 +19,8 @@
 
 -- -------------------------------------------------------
 -- 1. ROLES
---    DataInitializer creates these on startup; ON CONFLICT
+--    Hibernate creates the schema on startup (ddl-auto) and this script is
+--    then loaded via spring.sql.init.data-locations; ON CONFLICT
 --    ensures this script is safe to re-run.
 -- -------------------------------------------------------
 INSERT INTO role (name) VALUES ('PASSENGER') ON CONFLICT (name) DO NOTHING;
@@ -103,7 +104,7 @@ ON CONFLICT (id) DO NOTHING;
 
 -- -------------------------------------------------------
 -- 7. USER → ROLE ASSIGNMENTS
---    Role IDs assigned by DataInitializer in enum order:
+--    Role IDs are inserted above (section 1) in enum order:
 --      1 = PASSENGER, 2 = EMPLOYEE, 3 = ADMIN
 -- -------------------------------------------------------
 INSERT INTO user_role (user_id, role_id) VALUES
