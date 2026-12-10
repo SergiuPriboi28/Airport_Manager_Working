@@ -15,10 +15,8 @@ import java.util.UUID;
 @Getter
 @Setter
 @ToString(exclude = {"user", "bookings"})
-@EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class PassengerProfile {
     @Id
-    @EqualsAndHashCode.Include
     private UUID userId;
 
     @OneToOne(fetch = FetchType.LAZY)
@@ -41,4 +39,16 @@ public class PassengerProfile {
 
     @OneToMany(mappedBy = "passengerProfile", fetch = FetchType.LAZY)
     private Set<Booking> bookings;
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof PassengerProfile other)) return false;
+        return userId != null && userId.equals(other.userId);
+    }
+
+    @Override
+    public int hashCode() {
+        return getClass().hashCode();
+    }
 }

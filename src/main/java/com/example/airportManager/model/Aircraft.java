@@ -14,12 +14,10 @@ import java.util.Set;
 @Getter
 @Setter
 @ToString(exclude = {"flights"})
-@EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class Aircraft {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @EqualsAndHashCode.Include
     private Long id;
 
     @Column(unique = true, nullable = false)
@@ -37,5 +35,17 @@ public class Aircraft {
 
     @OneToMany(mappedBy = "aircraft", fetch = FetchType.LAZY)
     private Set<Flight> flights;
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof Aircraft other)) return false;
+        return id != null && id.equals(other.id);
+    }
+
+    @Override
+    public int hashCode() {
+        return getClass().hashCode();
+    }
 
 }

@@ -12,10 +12,8 @@ import java.util.UUID;
 @NoArgsConstructor
 @Getter
 @Setter
-@EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class EmployeeProfile {
     @Id
-    @EqualsAndHashCode.Include
     private UUID userId;
 
     @OneToOne(fetch = FetchType.LAZY)
@@ -33,4 +31,16 @@ public class EmployeeProfile {
 
     @Column(nullable = false)
     private LocalDate hireDate;
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof EmployeeProfile other)) return false;
+        return userId != null && userId.equals(other.userId);
+    }
+
+    @Override
+    public int hashCode() {
+        return getClass().hashCode();
+    }
 }

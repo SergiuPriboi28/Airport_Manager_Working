@@ -15,11 +15,9 @@ import java.util.Set;
 @Getter
 @Setter
 @ToString(exclude = {"originRoutes", "destRoutes"})
-@EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class Airport {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @EqualsAndHashCode.Include
     private Long id;
 
     @Column(unique = true, nullable = false, length = 3)
@@ -44,5 +42,17 @@ public class Airport {
 
     @OneToMany(mappedBy = "destAirport", fetch = FetchType.LAZY)
     private Set<Route> destRoutes;
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof Airport other)) return false;
+        return id != null && id.equals(other.id);
+    }
+
+    @Override
+    public int hashCode() {
+        return getClass().hashCode();
+    }
 
 }
