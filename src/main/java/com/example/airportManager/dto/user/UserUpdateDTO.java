@@ -2,6 +2,7 @@ package com.example.airportManager.dto.user;
 
 import com.example.airportManager.model.RoleName;
 import com.example.airportManager.model.UserStatus;
+import com.example.airportManager.validation.ValidPassword;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 
@@ -11,7 +12,7 @@ import java.util.Set;
 public record UserUpdateDTO(
         @NotBlank @Email String email,
         @NotBlank String phone,
-        String password,
+        @ValidPassword String password,
         UserStatus status,
         Set<RoleName> roles,
         String position,
