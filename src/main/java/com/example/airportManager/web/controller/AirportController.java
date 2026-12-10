@@ -19,12 +19,9 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/api/airports")
 @Validated
+@RequiredArgsConstructor
 public class AirportController {
     private final AirportService airportService;
-
-    public AirportController(AirportService airportService){
-        this.airportService = airportService;
-    }
 
     @GetMapping
     public Page<AirportResponseDTO> list(
