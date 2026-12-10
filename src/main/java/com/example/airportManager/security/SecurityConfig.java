@@ -7,7 +7,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
@@ -41,24 +40,17 @@ public class SecurityConfig {
         http
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .csrf(AbstractHttpConfigurer::disable)
+                // Authorization is decided in exactly one place: here, we only separate
+                // "no login required" from "login required"; which role can do what on a
+                // given endpoint is expressed by @PreAuthorize on that controller method.
+                // Role-based requestMatchers used to live here too, duplicating (and, for
+                // /api/airports/**, silently failing to match) the controller annotations -
+                // see issue #17. Keeping a single source of truth means a role check can no
+                // longer be bypassed just because this chain forgot to repeat it.
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/auth/**").permitAll()
                         .requestMatchers("/swagger-ui/**", "/v3/api-docs/**", "/swagger-ui.html").permitAll()
                         .requestMatchers("/h2-console/**").permitAll()
-                        .requestMatchers("/api/users/**").hasRole("ADMIN")
-                        .requestMatchers("/api/passenger/profile/**").hasRole("PASSENGER")
-                        .requestMatchers("/api/employee/profile/**").hasRole("EMPLOYEE")
-                        .requestMatchers(HttpMethod.GET, "/api/flights/**").hasAnyRole("PASSENGER", "EMPLOYEE", "ADMIN")
-                        .requestMatchers(HttpMethod.POST, "/api/flights/**").hasAnyRole("EMPLOYEE", "ADMIN")
-                        .requestMatchers(HttpMethod.PUT, "/api/flights/**").hasAnyRole("EMPLOYEE", "ADMIN")
-                        .requestMatchers(HttpMethod.DELETE, "/api/flights/**").hasAnyRole("EMPLOYEE", "ADMIN")
-                        .requestMatchers(HttpMethod.GET, "/api/aircraft/**").hasAnyRole("EMPLOYEE", "ADMIN")
-                        .requestMatchers(HttpMethod.POST, "/api/aircraft/**").hasAnyRole("EMPLOYEE", "ADMIN")
-                        .requestMatchers(HttpMethod.PUT, "/api/aircraft/**").hasAnyRole("EMPLOYEE", "ADMIN")
-                        .requestMatchers(HttpMethod.GET, "/api/airport/**").hasAnyRole("PASSENGER", "EMPLOYEE", "ADMIN")
-                        .requestMatchers(HttpMethod.POST, "/api/airport/**").hasAnyRole("EMPLOYEE", "ADMIN")
-                        .requestMatchers(HttpMethod.PUT, "/api/airport/**").hasAnyRole("EMPLOYEE", "ADMIN")
-                        .requestMatchers(HttpMethod.DELETE, "/api/aircraft/**").hasRole("ADMIN")
                         .anyRequest().authenticated()
                 )
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
