@@ -19,6 +19,9 @@ public class Booking {
     @EqualsAndHashCode.Include
     private Long id;
 
+    @Version
+    private Long version;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "passenger_profile_id", nullable = false)
     private PassengerProfile passengerProfile;

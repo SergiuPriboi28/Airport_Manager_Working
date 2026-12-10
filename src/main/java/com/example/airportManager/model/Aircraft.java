@@ -22,6 +22,9 @@ public class Aircraft {
     @EqualsAndHashCode.Include
     private Long id;
 
+    @Version
+    private Long version;
+
     @Column(unique = true, nullable = false)
     private String tailNumber;
 

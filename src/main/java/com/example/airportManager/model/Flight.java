@@ -22,6 +22,9 @@ public class Flight {
     @EqualsAndHashCode.Include
     private Long id;
 
+    @Version
+    private Long version;
+
     @Column(nullable = false)
     private String code;
 
