@@ -1,11 +1,19 @@
 -- ============================================================
 -- Test Data Seed for Airport Management System
 --
--- HOW TO RUN:
---   1. Start the Spring Boot app first (tables are created on startup)
---   2. In IntelliJ: open this file → click "Run" (or right-click → Run)
+-- This script only ever runs under the "dev" Spring profile (see
+-- application.properties / application-dev.properties) -- it is NOT
+-- loaded by default, so it never runs in a shared or deployed environment.
 --
--- TEST CREDENTIALS (password = "password" for all users):
+-- HOW TO RUN:
+--   1. Start the app with the dev profile active, e.g.:
+--        mvn spring-boot:run -Dspring-boot.run.profiles=dev
+--      (tables are created on startup; this script then seeds them)
+--   2. Or, to run it manually against an already-running dev database,
+--      open this file in IntelliJ → click "Run" (or right-click → Run)
+--
+-- TEST CREDENTIALS -- local/dev only, never valid outside this profile
+-- (password = "password" for all users):
 --   admin@airport.com    → ADMIN role    (sees all flights)
 --   employee@airport.com → EMPLOYEE role (sees all flights)
 --   passenger@airport.com→ PASSENGER role(sees only booked flights: AA100, BA400)
@@ -19,8 +27,8 @@
 
 -- -------------------------------------------------------
 -- 1. ROLES
---    DataInitializer creates these on startup; ON CONFLICT
---    ensures this script is safe to re-run.
+--    Seeded directly by this script; ON CONFLICT ensures
+--    it is safe to re-run.
 -- -------------------------------------------------------
 INSERT INTO role (name) VALUES ('PASSENGER') ON CONFLICT (name) DO NOTHING;
 INSERT INTO role (name) VALUES ('EMPLOYEE')  ON CONFLICT (name) DO NOTHING;
@@ -103,7 +111,7 @@ ON CONFLICT (id) DO NOTHING;
 
 -- -------------------------------------------------------
 -- 7. USER → ROLE ASSIGNMENTS
---    Role IDs assigned by DataInitializer in enum order:
+--    Role IDs assigned in insertion order above (section 1):
 --      1 = PASSENGER, 2 = EMPLOYEE, 3 = ADMIN
 -- -------------------------------------------------------
 INSERT INTO user_role (user_id, role_id) VALUES
