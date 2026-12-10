@@ -17,6 +17,7 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.security.SecureRandom;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -24,6 +25,13 @@ import java.util.stream.Collectors;
 @Service
 @RequiredArgsConstructor
 public class BookingServiceImpl implements BookingService {
+
+    private static final SecureRandom RANDOM = new SecureRandom();
+    // No O/0/I/1 - avoids ambiguity when a PNR is read aloud or transcribed.
+    private static final char[] PNR_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789".toCharArray();
+    private static final int PNR_LENGTH = 6;
+    private static final int MAX_PNR_ATTEMPTS = 5;
+
     private final BookingRepository bookingRepository;
     private final PassengerProfileRepository passengerProfileRepository;
     private final FlightRepository flightRepository;
@@ -46,7 +54,7 @@ public class BookingServiceImpl implements BookingService {
         Booking booking = new Booking();
         booking.setPassengerProfile(passengerProfile);
         booking.setFlight(flight);
-        booking.setPnr(generatePNR());
+        booking.setPnr(generateUniquePnr());
         booking.setStatus(BookingStatus.CONFIRMED);
 
         Booking saved = bookingRepository.save(booking);
@@ -81,7 +89,17 @@ public class BookingServiceImpl implements BookingService {
         return bookingMapper.toResponse(bookingRepository.save(booking));
     }
 
-    private String generatePNR() {
-        return "PNR" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
+    private String generateUniquePnr() {
+        for (int attempt = 0; attempt < MAX_PNR_ATTEMPTS; attempt++) {
+            StringBuilder sb = new StringBuilder(PNR_LENGTH);
+            for (int i = 0; i < PNR_LENGTH; i++) {
+                sb.append(PNR_ALPHABET[RANDOM.nextInt(PNR_ALPHABET.length)]);
+            }
+            String pnr = sb.toString();
+            if (!bookingRepository.existsByPnr(pnr)) {
+                return pnr;
+            }
+        }
+        throw new IllegalStateException("Could not generate a unique PNR after " + MAX_PNR_ATTEMPTS + " attempts");
     }
 }
