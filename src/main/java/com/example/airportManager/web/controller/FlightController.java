@@ -76,7 +76,7 @@ public class FlightController {
             @PathVariable Long id
     ) {
         if (userDetails.getUser().hasRole(RoleName.EMPLOYEE) || userDetails.getUser().hasRole(RoleName.ADMIN)) {
-            return ResponseEntity.ok(flightService.getById(id, true));
+            return ResponseEntity.ok(flightService.getById(id, true, userDetails.getUserId()));
         } else {
             return ResponseEntity.ok(flightService.getByIdForPassenger(id, userDetails.getUserId()));
         }
