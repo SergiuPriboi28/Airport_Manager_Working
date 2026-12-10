@@ -7,5 +7,6 @@ public record AuthResponseDTO(
         UUID userId,
         String email,
         Set<String> roles,
-        String token
+        String token,
+        String refreshToken
 ) {}
