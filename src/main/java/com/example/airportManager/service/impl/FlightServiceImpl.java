@@ -65,6 +65,9 @@ public class FlightServiceImpl implements FlightService {
         if (status.isPresent()) {
             spec = spec.and(FlightSpecifications.hasStatus(status.get()));
         }
+        if (statuses.isPresent() && !statuses.get().isEmpty()) {
+            spec = spec.and(FlightSpecifications.hasStatusIn(statuses.get()));
+        }
         if (origin.isPresent()) {
             spec = spec.and(FlightSpecifications.hasOriginCity(origin.get()));
         }
@@ -73,6 +76,9 @@ public class FlightServiceImpl implements FlightService {
         }
         if (date.isPresent()) {
             spec = spec.and(FlightSpecifications.departureOnDate(date.get()));
+        }
+        if (code.isPresent()) {
+            spec = spec.and(FlightSpecifications.hasCode(code.get()));
         }
         return flightRepository.findAll(spec, pageable)
                 .map(flightMapper::toResponse);

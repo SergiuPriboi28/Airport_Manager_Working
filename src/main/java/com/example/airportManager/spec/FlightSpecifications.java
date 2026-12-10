@@ -6,6 +6,7 @@ import org.springframework.data.jpa.domain.Specification;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 
 public final class FlightSpecifications {
     private FlightSpecifications() {}
@@ -52,7 +53,12 @@ public final class FlightSpecifications {
 
     public static Specification<Flight> hasCode(String code) {
         return (root, query, cb) -> code == null ? null :
-                cb.like(cb.lower(root.get("flight").get("code")),
+                cb.like(cb.lower(root.get("code")),
                         "%" + code.toLowerCase() +"%");
+    }
+
+    public static Specification<Flight> hasStatusIn(List<FlightStatus> statuses) {
+        return (root, query, cb) -> (statuses == null || statuses.isEmpty()) ? null
+                : root.get("status").in(statuses);
     }
 }
