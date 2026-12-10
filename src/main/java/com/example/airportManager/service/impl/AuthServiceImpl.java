@@ -158,7 +158,7 @@ public class AuthServiceImpl implements AuthService {
                 .email(email)
                 .passwordHash(null)
                 .googleId(googleId)
-                .role(RoleName.PASSENGER)
+                .status(UserStatus.ACTIVE)
                 .roles(Set.of(defaultRole)).build();
 
         return userRepository.save(user);
