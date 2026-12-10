@@ -125,10 +125,17 @@ public class AuthServiceImpl implements AuthService {
             throw new RuntimeException("Google token is empty!");
 
         GoogleIdToken.Payload payload = idToken.getPayload();
+        if (!Boolean.TRUE.equals(payload.getEmailVerified())) {
+            throw new InvalidOAuthTokenException("Google account email is not verified");
+        }
+
         String googleID = payload.getSubject();
         String email = payload.getEmail();
-        String firstName = payload.get("given_name").toString();
-        String lastName = payload.get("family_name").toString();
+        // given_name/family_name are the OIDC standard claim names (not first_name/last_name),
+        // and they are optional claims, so they must not be assumed present -- cast rather
+        // than call .toString() on the raw Object, which would NPE when a claim is absent.
+        String firstName = (String) payload.get("given_name");
+        String lastName = (String) payload.get("family_name");
         User userGoogle = resolveUser(googleID,email,firstName,lastName);
         CustomUserDetails customUserDetails = new CustomUserDetails(userGoogle);
         String token = jwtUtil.generateToken(customUserDetails);
