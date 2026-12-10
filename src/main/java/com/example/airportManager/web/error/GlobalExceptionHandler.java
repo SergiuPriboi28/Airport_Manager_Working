@@ -7,6 +7,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -76,6 +77,22 @@ public class GlobalExceptionHandler {
                 HttpStatus.CONFLICT.value(),
                 "CONFLICT",
                 ex.getMessage(),
+                List.of()
+        );
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(errorResponse);
+    }
+
+    @ExceptionHandler(OptimisticLockingFailureException.class)
+    public ResponseEntity<ErrorResponse> handleOptimisticLock(
+            OptimisticLockingFailureException ex,
+            HttpServletRequest req
+    ) {
+        ErrorResponse errorResponse = new ErrorResponse(
+                Instant.now(),
+                req.getRequestURI(),
+                HttpStatus.CONFLICT.value(),
+                "OPTIMISTIC_LOCK_CONFLICT",
+                "This record was modified by another user. Please reload and try again.",
                 List.of()
         );
         return ResponseEntity.status(HttpStatus.CONFLICT).body(errorResponse);

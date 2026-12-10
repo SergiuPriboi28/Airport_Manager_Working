@@ -21,6 +21,9 @@ public class Route {
     @EqualsAndHashCode.Include
     private Long id;
 
+    @Version
+    private Long version;
+
     @Column(nullable = false)
     private int distanceNm;
 

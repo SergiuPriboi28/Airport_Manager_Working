@@ -25,6 +25,9 @@ public class User {
     @EqualsAndHashCode.Include
     private UUID id;
 
+    @Version
+    private Long version;
+
     @Column(nullable = false, unique = true)
     private String email;
 
