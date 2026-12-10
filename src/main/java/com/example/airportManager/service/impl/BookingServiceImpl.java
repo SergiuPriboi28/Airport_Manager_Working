@@ -2,7 +2,9 @@ package com.example.airportManager.service.impl;
 
 import com.example.airportManager.dto.booking.BookingCreateDTO;
 import com.example.airportManager.dto.booking.BookingResponseDTO;
+import com.example.airportManager.exception.FlightFullException;
 import com.example.airportManager.mapper.BookingMapper;
+import com.example.airportManager.model.Aircraft;
 import com.example.airportManager.model.Booking;
 import com.example.airportManager.model.BookingStatus;
 import com.example.airportManager.model.Flight;
@@ -34,13 +36,23 @@ public class BookingServiceImpl implements BookingService {
     public BookingResponseDTO create(BookingCreateDTO dto, UUID userId) {
         PassengerProfile passengerProfile = passengerProfileRepository.findById(userId)
                 .orElseThrow(() -> new EntityNotFoundException("Passenger profile not found for user: " + userId));
-        Flight flight = flightRepository.findById(dto.flightId())
+
+        // Lock the flight row for the duration of this transaction so a concurrent booking
+        // request can't read the same confirmed-booking count before this one commits.
+        Flight flight = flightRepository.findByIdForUpdate(dto.flightId())
                 .orElseThrow(() -> new EntityNotFoundException("Flight not found with id: " + dto.flightId()));
 
-        int capacity = flight.getAircraft() != null ? flight.getAircraft().getCapacity() : 0;
+        Aircraft aircraft = flight.getAircraft();
+        if (aircraft == null) {
+            // Distinct cause, distinct message: this is a data-integrity problem, not a
+            // "fully booked" business condition.
+            throw new IllegalStateException(
+                    "Flight " + flight.getCode() + " has no aircraft assigned and cannot accept bookings");
+        }
+
         long confirmed = bookingRepository.countConfirmedByFlightId(flight.getId());
-        if (confirmed >= capacity) {
-            throw new IllegalStateException("Flight " + flight.getCode() + " is fully booked");
+        if (confirmed >= aircraft.getCapacity()) {
+            throw new FlightFullException(flight.getCode());
         }
 
         Booking booking = new Booking();
