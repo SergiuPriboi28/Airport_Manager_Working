@@ -52,7 +52,7 @@ public final class FlightSpecifications {
 
     public static Specification<Flight> hasCode(String code) {
         return (root, query, cb) -> code == null ? null :
-                cb.like(cb.lower(root.get("flight").get("code")),
+                cb.like(cb.lower(root.get("code")),
                         "%" + code.toLowerCase() +"%");
     }
 }
