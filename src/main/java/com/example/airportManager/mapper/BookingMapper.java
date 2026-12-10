@@ -6,7 +6,7 @@ import com.example.airportManager.model.Booking;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
-@Mapper(componentModel = "spring")
+@Mapper(config = CentralMapperConfig.class)
 public interface BookingMapper {
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "passengerProfile", ignore = true)
