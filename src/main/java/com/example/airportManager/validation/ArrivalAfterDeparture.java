@@ -5,6 +5,13 @@ import jakarta.validation.Payload;
 
 import java.lang.annotation.*;
 
+/**
+ * Class-level constraint asserting that a flight's arrival time is strictly after its
+ * departure time. Validated by {@link ArrivalAfterDepartureValidator}.
+ *
+ * <p>Either time may be {@code null} without failing validation; use together with
+ * {@code @NotNull} on the individual fields if both are required.
+ */
 @Target({ElementType.TYPE})
 @Retention(RetentionPolicy.RUNTIME)
 @Constraint(validatedBy = ArrivalAfterDepartureValidator.class)
