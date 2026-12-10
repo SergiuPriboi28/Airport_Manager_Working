@@ -6,8 +6,10 @@ import com.example.airportManager.dto.auth.LoginRequestDTO;
 import com.example.airportManager.dto.auth.RegisterRequestDTO;
 import com.example.airportManager.exception.ConflictException;
 import com.example.airportManager.exception.InvalidOAuthTokenException;
+import com.example.airportManager.exception.InvalidRefreshTokenException;
 import com.example.airportManager.model.*;
 import com.example.airportManager.repository.PassengerProfileRepository;
+import com.example.airportManager.repository.RefreshTokenRepository;
 import com.example.airportManager.repository.RoleRepository;
 import com.example.airportManager.repository.UserRepository;
 import com.example.airportManager.security.CustomUserDetails;
@@ -28,8 +30,15 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.security.SecureRandom;
+import java.time.Instant;
+import java.util.Base64;
 import java.util.Collections;
+import java.util.HexFormat;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -42,9 +51,14 @@ public class AuthServiceImpl implements AuthService {
 
     @Value("${google.client.id}")
     private String googleClientID;
+
+    @Value("${jwt.refresh-token-expiration}")
+    private long refreshTokenExpirationMs;
+
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
     private final PassengerProfileRepository passengerProfileRepository;
+    private final RefreshTokenRepository refreshTokenRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtUtil jwtUtil;
     private final AuthenticationManager authenticationManager;
@@ -80,16 +94,17 @@ public class AuthServiceImpl implements AuthService {
 
         CustomUserDetails userDetails = new CustomUserDetails(savedUser);
         String token = jwtUtil.generateToken(userDetails);
+        String refreshToken = issueRefreshToken(savedUser);
 
         Set<String> roles = savedUser.getRoles().stream()
                 .map(role -> role.getName().name())
                 .collect(Collectors.toSet());
 
-        return new AuthResponseDTO(savedUser.getId(), savedUser.getEmail(), roles, token);
+        return new AuthResponseDTO(savedUser.getId(), savedUser.getEmail(), roles, token, refreshToken);
     }
 
     @Override
-    @Transactional(readOnly = true)
+    @Transactional
     public AuthResponseDTO login(LoginRequestDTO request) {
         Authentication authentication = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(request.email(), request.password())
@@ -98,12 +113,13 @@ public class AuthServiceImpl implements AuthService {
         CustomUserDetails userDetails = (CustomUserDetails) authentication.getPrincipal();
         User user = userDetails.getUser();
         String token = jwtUtil.generateToken(userDetails);
+        String refreshToken = issueRefreshToken(user);
 
         Set<String> roles = user.getRoles().stream()
                 .map(role -> role.getName().name())
                 .collect(Collectors.toSet());
 
-        return new AuthResponseDTO(user.getId(), user.getEmail(), roles, token);
+        return new AuthResponseDTO(user.getId(), user.getEmail(), roles, token, refreshToken);
     }
 
     @Override
@@ -132,13 +148,86 @@ public class AuthServiceImpl implements AuthService {
         User userGoogle = resolveUser(googleID,email,firstName,lastName);
         CustomUserDetails customUserDetails = new CustomUserDetails(userGoogle);
         String token = jwtUtil.generateToken(customUserDetails);
+        String refreshToken = issueRefreshToken(userGoogle);
 
         Set<String> roles = userGoogle.getRoles().stream()
                 .map(role -> role.getName().name())
                 .collect(Collectors.toSet());
 
 
-        return new AuthResponseDTO(userGoogle.getId(), userGoogle.getEmail(), roles, token);
+        return new AuthResponseDTO(userGoogle.getId(), userGoogle.getEmail(), roles, token, refreshToken);
+    }
+
+    @Override
+    @Transactional
+    public AuthResponseDTO refresh(String rawRefreshToken) {
+        RefreshToken existing = refreshTokenRepository.findByTokenHash(hashToken(rawRefreshToken))
+                .orElseThrow(() -> new InvalidRefreshTokenException("Refresh token not recognized"));
+
+        if (existing.isRevoked() || existing.getExpiresAt().isBefore(Instant.now())) {
+            throw new InvalidRefreshTokenException("Refresh token is expired or has been revoked");
+        }
+
+        // Rotate on every use: revoking the token that was just presented
+        // means a replayed copy of a stolen refresh token stops working the
+        // moment the legitimate client (or the attacker) uses it once.
+        existing.setRevoked(true);
+        refreshTokenRepository.save(existing);
+
+        User user = existing.getUser();
+        CustomUserDetails userDetails = new CustomUserDetails(user);
+        String newAccessToken = jwtUtil.generateToken(userDetails);
+        String newRefreshToken = issueRefreshToken(user);
+
+        Set<String> roles = user.getRoles().stream()
+                .map(role -> role.getName().name())
+                .collect(Collectors.toSet());
+
+        return new AuthResponseDTO(user.getId(), user.getEmail(), roles, newAccessToken, newRefreshToken);
+    }
+
+    @Override
+    @Transactional
+    public void revoke(String rawRefreshToken) {
+        refreshTokenRepository.findByTokenHash(hashToken(rawRefreshToken))
+                .ifPresent(existing -> {
+                    existing.setRevoked(true);
+                    refreshTokenRepository.save(existing);
+                });
+    }
+
+    private String issueRefreshToken(User user) {
+        String rawToken = generateSecureToken();
+
+        RefreshToken refreshToken = RefreshToken.builder()
+                .tokenHash(hashToken(rawToken))
+                .user(user)
+                .expiresAt(Instant.now().plusMillis(refreshTokenExpirationMs))
+                .revoked(false)
+                .build();
+        refreshTokenRepository.save(refreshToken);
+
+        return rawToken;
+    }
+
+    private static String generateSecureToken() {
+        byte[] randomBytes = new byte[32];
+        new SecureRandom().nextBytes(randomBytes);
+        return Base64.getUrlEncoder().withoutPadding().encodeToString(randomBytes);
+    }
+
+    /**
+     * Only this hash is ever persisted -- never the raw refresh token --
+     * so reading the refresh_token table does not yield a usable credential.
+     */
+    private static String hashToken(String rawToken) {
+        try {
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            byte[] hash = digest.digest(rawToken.getBytes(StandardCharsets.UTF_8));
+            return HexFormat.of().formatHex(hash);
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException("SHA-256 is not available", e);
+        }
     }
 
     private User resolveUser(String googleId, String email, String firstName, String lastName){

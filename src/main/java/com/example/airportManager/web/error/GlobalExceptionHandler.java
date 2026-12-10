@@ -2,6 +2,7 @@ package com.example.airportManager.web.error;
 
 import com.example.airportManager.exception.ConflictException;
 import com.example.airportManager.exception.InvalidOAuthTokenException;
+import com.example.airportManager.exception.InvalidRefreshTokenException;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
@@ -124,6 +125,22 @@ public class GlobalExceptionHandler {
                 req.getRequestURI(),
                 HttpStatus.UNAUTHORIZED.value(),
                 "INVALID_OAUTH_TOKEN",
+                ex.getMessage(),
+                List.of()
+        );
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(errorResponse);
+    }
+
+    @ExceptionHandler(InvalidRefreshTokenException.class)
+    public ResponseEntity<ErrorResponse> handleInvalidRefreshToken(
+            InvalidRefreshTokenException ex,
+            HttpServletRequest req
+    ) {
+        ErrorResponse errorResponse = new ErrorResponse(
+                Instant.now(),
+                req.getRequestURI(),
+                HttpStatus.UNAUTHORIZED.value(),
+                "INVALID_REFRESH_TOKEN",
                 ex.getMessage(),
                 List.of()
         );

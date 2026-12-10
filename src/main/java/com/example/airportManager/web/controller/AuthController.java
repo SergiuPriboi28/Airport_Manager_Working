@@ -3,6 +3,7 @@ package com.example.airportManager.web.controller;
 import com.example.airportManager.dto.auth.AuthResponseDTO;
 import com.example.airportManager.dto.auth.GoogleLoginRequestDTO;
 import com.example.airportManager.dto.auth.LoginRequestDTO;
+import com.example.airportManager.dto.auth.RefreshRequest;
 import com.example.airportManager.dto.auth.RegisterRequestDTO;
 import com.example.airportManager.service.AuthService;
 import jakarta.validation.Valid;
@@ -34,5 +35,17 @@ public class AuthController {
     public ResponseEntity<AuthResponseDTO> google(@Valid @RequestBody GoogleLoginRequestDTO request) {
         AuthResponseDTO response = authService.loginWithGoogle(request);
         return ResponseEntity.ok(response);
+    }
+
+    @PostMapping("/refresh")
+    public ResponseEntity<AuthResponseDTO> refresh(@Valid @RequestBody RefreshRequest request) {
+        AuthResponseDTO response = authService.refresh(request.refreshToken());
+        return ResponseEntity.ok(response);
+    }
+
+    @PostMapping("/logout")
+    public ResponseEntity<Void> logout(@Valid @RequestBody RefreshRequest request) {
+        authService.revoke(request.refreshToken());
+        return ResponseEntity.noContent().build();
     }
 }
