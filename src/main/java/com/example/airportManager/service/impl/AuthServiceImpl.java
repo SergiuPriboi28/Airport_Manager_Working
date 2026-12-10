@@ -15,11 +15,8 @@ import com.example.airportManager.security.JwtUtil;
 import com.example.airportManager.service.AuthService;
 import com.google.api.client.googleapis.auth.oauth2.GoogleIdToken;
 import com.google.api.client.googleapis.auth.oauth2.GoogleIdTokenVerifier;
-import com.google.api.client.http.javanet.NetHttpTransport;
-import com.google.api.client.json.gson.GsonFactory;
 import io.micrometer.common.util.StringUtils;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -29,7 +26,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.io.IOException;
 import java.security.GeneralSecurityException;
-import java.util.Collections;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -40,14 +36,13 @@ import static com.fasterxml.jackson.databind.type.LogicalType.Collection;
 @RequiredArgsConstructor
 public class AuthServiceImpl implements AuthService {
 
-    @Value("${google.client.id}")
-    private String googleClientID;
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
     private final PassengerProfileRepository passengerProfileRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtUtil jwtUtil;
     private final AuthenticationManager authenticationManager;
+    private final GoogleIdTokenVerifier googleIdTokenVerifier;
 
     @Override
     @Transactional
@@ -110,14 +105,10 @@ public class AuthServiceImpl implements AuthService {
     @Transactional
     public AuthResponseDTO loginWithGoogle(GoogleLoginRequestDTO request) {
 
-        GoogleIdTokenVerifier verifier = new GoogleIdTokenVerifier.Builder(
-                new NetHttpTransport(), GsonFactory.getDefaultInstance())
-                .setAudience(Collections.singletonList(googleClientID)).build();
-
         GoogleIdToken idToken;
 
         try{
-            idToken = verifier.verify(request.idToken());
+            idToken = googleIdTokenVerifier.verify(request.idToken());
         } catch (Exception e) {
             throw new RuntimeException("Google verification token has failed!");
         }
