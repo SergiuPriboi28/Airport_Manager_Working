@@ -9,5 +9,10 @@ public record ErrorResponse(
         int status,
         String code,
         String message,
-        List<String> details
-) {}
+        List<String> details,
+        String traceId
+) {
+    public ErrorResponse(Instant timestamp, String path, int status, String code, String message, List<String> details) {
+        this(timestamp, path, status, code, message, details, null);
+    }
+}

@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -65,9 +66,9 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(errorResponse);
     }
 
-    @ExceptionHandler({DataIntegrityViolationException.class, ConflictException.class})
+    @ExceptionHandler(ConflictException.class)
     public ResponseEntity<ErrorResponse> handleConflict(
-            RuntimeException ex,
+            ConflictException ex,
             HttpServletRequest req
     ) {
         ErrorResponse errorResponse = new ErrorResponse(
@@ -77,6 +78,27 @@ public class GlobalExceptionHandler {
                 "CONFLICT",
                 ex.getMessage(),
                 List.of()
+        );
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(errorResponse);
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ErrorResponse> handleDataIntegrityViolation(
+            DataIntegrityViolationException ex,
+            HttpServletRequest req
+    ) {
+        // ex.getMessage() here is the raw driver/SQL text (table, column, constraint names,
+        // sometimes the offending value) and must never reach the client - see issue #2.
+        String traceId = UUID.randomUUID().toString();
+        log.warn("Data integrity violation [traceId={}] on {}", traceId, req.getRequestURI(), ex);
+        ErrorResponse errorResponse = new ErrorResponse(
+                Instant.now(),
+                req.getRequestURI(),
+                HttpStatus.CONFLICT.value(),
+                "CONFLICT",
+                "The request conflicts with existing data",
+                List.of(),
+                traceId
         );
         return ResponseEntity.status(HttpStatus.CONFLICT).body(errorResponse);
     }
@@ -102,14 +124,16 @@ public class GlobalExceptionHandler {
             Exception ex,
             HttpServletRequest req
     ) {
-        log.error("Unhandled exception on {}", req.getRequestURI(), ex);
+        String traceId = UUID.randomUUID().toString();
+        log.error("Unhandled exception [traceId={}] on {}", traceId, req.getRequestURI(), ex);
         ErrorResponse errorResponse = new ErrorResponse(
                 Instant.now(),
                 req.getRequestURI(),
                 HttpStatus.INTERNAL_SERVER_ERROR.value(),
                 "INTERNAL_ERROR",
                 "An unexpected error occurred",
-                List.of(ex.getMessage())
+                List.of(),
+                traceId
         );
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(errorResponse);
     }
