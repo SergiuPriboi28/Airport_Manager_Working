@@ -6,7 +6,7 @@ import com.example.airportManager.model.Aircraft;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
-@Mapper(componentModel = "spring")
+@Mapper(config = CentralMapperConfig.class)
 public interface AircraftMapper {
 
     @Mapping(target = "id", ignore = true)
