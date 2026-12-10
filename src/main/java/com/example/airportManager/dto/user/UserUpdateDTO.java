@@ -1,5 +1,6 @@
 package com.example.airportManager.dto.user;
 
+import com.example.airportManager.model.DocumentType;
 import com.example.airportManager.model.RoleName;
 import com.example.airportManager.model.UserStatus;
 import jakarta.validation.constraints.Email;
@@ -18,7 +19,7 @@ public record UserUpdateDTO(
         String department,
         String grade,
         LocalDate hireDate,
-        String docType,
+        DocumentType docType,
         String docNumber,
         String nationality,
         String loyaltyTier,

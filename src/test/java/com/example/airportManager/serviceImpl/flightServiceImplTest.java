@@ -5,6 +5,7 @@ import com.example.airportManager.dto.flight.FlightCreateDTO;
 import com.example.airportManager.dto.flight.FlightResponseDTO;
 import com.example.airportManager.exception.ConflictException;
 import com.example.airportManager.mapper.FlightMapper;
+import com.example.airportManager.model.DocumentType;
 import com.example.airportManager.model.Flight;
 import com.example.airportManager.model.FlightStatus;
 import com.example.airportManager.model.Route;
@@ -117,7 +118,7 @@ public class flightServiceImplTest {
         // Arrange
         RegisterRequestDTO request = new RegisterRequestDTO(
                 "existent@test.com", "0722000000", "parola123",
-                "PASSPORT", "AB1234", "RO", null, null
+                DocumentType.PASSPORT, "AB1234", "RO", null, null
         );
         when(userRepository.existsByEmail(request.email())).thenReturn(true);
 

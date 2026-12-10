@@ -28,8 +28,9 @@ public class Passenger {
     @Column(nullable = false, unique = true)
     private String email;
 
-    @Column(nullable = false)
-    private String docType;
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    private DocumentType docType;
 
     @Column(nullable = false)
     private String docNumber;
