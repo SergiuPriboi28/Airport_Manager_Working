@@ -7,9 +7,11 @@ import com.example.airportManager.model.Booking;
 import com.example.airportManager.model.BookingStatus;
 import com.example.airportManager.model.Flight;
 import com.example.airportManager.model.PassengerProfile;
+import com.example.airportManager.model.RoleName;
 import com.example.airportManager.repository.BookingRepository;
 import com.example.airportManager.repository.FlightRepository;
 import com.example.airportManager.repository.PassengerProfileRepository;
+import com.example.airportManager.security.CustomUserDetails;
 import com.example.airportManager.service.BookingService;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
@@ -55,9 +57,17 @@ public class BookingServiceImpl implements BookingService {
 
     @Override
     @Transactional(readOnly = true)
-    public BookingResponseDTO getById(Long id) {
+    public BookingResponseDTO getById(Long id, CustomUserDetails principal) {
         Booking booking = bookingRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Booking not found with id: " + id));
+
+        boolean isStaff = principal.getUser().hasRole(RoleName.EMPLOYEE)
+                || principal.getUser().hasRole(RoleName.ADMIN);
+
+        // staff may read any booking; a passenger may read only their own
+        if (!isStaff && !booking.getPassengerProfile().getUserId().equals(principal.getUserId())) {
+            throw new AccessDeniedException("You do not own this booking");
+        }
         return bookingMapper.toResponse(booking);
     }
 
