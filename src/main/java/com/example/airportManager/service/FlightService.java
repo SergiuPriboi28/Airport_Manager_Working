@@ -37,7 +37,7 @@ public interface FlightService {
             Optional<String> destination,
             Optional<LocalDate> date
     );
-    FlightDetailResponseDTO getById(Long id, boolean includePassengers);
+    FlightDetailResponseDTO getById(Long id, boolean includePassengers, UUID requestedBy);
     FlightDetailResponseDTO getByIdForPassenger(Long id, UUID passengerId);
     FlightResponseDTO create(FlightCreateDTO dto);
     FlightResponseDTO update(Long id, FlightCreateDTO dto);

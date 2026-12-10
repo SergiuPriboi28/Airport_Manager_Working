@@ -17,6 +17,8 @@ import com.example.airportManager.service.FlightService;
 import com.example.airportManager.spec.FlightSpecifications;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
@@ -36,6 +38,8 @@ import java.util.stream.Collectors;
 @Service
 @RequiredArgsConstructor
 public class FlightServiceImpl implements FlightService {
+    private static final Logger log = LoggerFactory.getLogger(FlightServiceImpl.class);
+
     private final FlightRepository flightRepository;
     private final RouteRepository routeRepository;
     private final BookingRepository bookingRepository;
@@ -166,7 +170,7 @@ public class FlightServiceImpl implements FlightService {
 
     @Override
     @Transactional(readOnly = true)
-    public FlightDetailResponseDTO getById(Long id, boolean includePassengers) {
+    public FlightDetailResponseDTO getById(Long id, boolean includePassengers, UUID requestedBy) {
         Flight flight = flightRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Flight not found with id: " + id));
 
@@ -178,12 +182,14 @@ public class FlightServiceImpl implements FlightService {
                             b.getPassengerProfile().getUserId(),
                             b.getPassengerProfile().getUser().getEmail(),
                             b.getPassengerProfile().getDocType(),
-                            b.getPassengerProfile().getDocNumber(),
+                            PassengerInfoDTO.maskDocNumber(b.getPassengerProfile().getDocNumber()),
                             b.getPassengerProfile().getNationality(),
                             b.getPnr(),
                             b.getStatus().name()
                     ))
                     .collect(Collectors.toList());
+            log.info("Passenger manifest accessed: flightId={}, passengerCount={}, by userId={}",
+                    id, passengers.size(), requestedBy);
         }
 
         return new FlightDetailResponseDTO(
